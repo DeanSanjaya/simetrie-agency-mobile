@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useRef } from "react";
 import {
   ActivityIndicator,
+  Animated,
   Pressable,
   StyleSheet,
   Text,
@@ -38,7 +39,17 @@ export function Button({
   fullWidth = false,
 }: ButtonProps) {
   const colors = useTheme();
+  const scale = useRef(new Animated.Value(1)).current;
   const isDisabled = disabled || loading;
+
+  const animateTo = (toValue: number) => {
+    Animated.spring(scale, {
+      toValue,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 4,
+    }).start();
+  };
 
   const bgMap: Record<ButtonVariant, string> = {
     primary: colors.brand,
@@ -64,49 +75,61 @@ export function Button({
     ghost: "transparent",
   };
 
-  const padMap: Record<ButtonSize, { paddingVertical: number; paddingHorizontal: number; fontSize: number }> = {
+  const padMap: Record<
+    ButtonSize,
+    { paddingVertical: number; paddingHorizontal: number; fontSize: number }
+  > = {
     sm: { paddingVertical: 7, paddingHorizontal: 12, fontSize: 12 },
     md: { paddingVertical: 11, paddingHorizontal: 16, fontSize: 14 },
     lg: { paddingVertical: 14, paddingHorizontal: 20, fontSize: 15 },
   };
 
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={isDisabled}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          backgroundColor: bgMap[variant],
-          borderColor: borderMap[variant],
-          paddingVertical: padMap[size].paddingVertical,
-          paddingHorizontal: padMap[size].paddingHorizontal,
-          opacity: isDisabled ? 0.55 : pressed ? 0.85 : 1,
-        },
+    <Animated.View
+      style={[
+        { transform: [{ scale }] },
         fullWidth && styles.fullWidth,
-        style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator size="small" color={txtMap[variant]} />
-      ) : (
-        <>
-          {icon}
-          <Text
-            style={[
-              styles.text,
-              {
-                color: txtMap[variant],
-                fontSize: padMap[size].fontSize,
-              },
-              textStyle,
-            ]}
-          >
-            {title}
-          </Text>
-        </>
-      )}
-    </Pressable>
+      <Pressable
+        onPress={onPress}
+        onPressIn={() => !isDisabled && animateTo(0.97)}
+        onPressOut={() => animateTo(1)}
+        disabled={isDisabled}
+        style={({ pressed }) => [
+          styles.base,
+          {
+            backgroundColor: bgMap[variant],
+            borderColor: borderMap[variant],
+            paddingVertical: padMap[size].paddingVertical,
+            paddingHorizontal: padMap[size].paddingHorizontal,
+            opacity: isDisabled ? 0.55 : pressed ? 0.9 : 1,
+          },
+          fullWidth && styles.fullWidth,
+          style,
+        ]}
+      >
+        {loading ? (
+          <ActivityIndicator size="small" color={txtMap[variant]} />
+        ) : (
+          <>
+            {icon}
+            <Text
+              style={[
+                styles.text,
+                {
+                  color: txtMap[variant],
+                  fontSize: padMap[size].fontSize,
+                },
+                textStyle,
+              ]}
+            >
+              {title}
+            </Text>
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 

@@ -158,6 +158,7 @@ export default function WalletScreen() {
       wallet?.balance ??
       0,
   );
+  const pendingBonusTotal = Number(wallet?.pendingBonusTotal ?? 0);
 
   const tabs: Array<{ key: WalletTab; label: string; visible: boolean }> = [
     { key: "admin", label: "Panel Admin", visible: isAdmin },
@@ -170,19 +171,18 @@ export default function WalletScreen() {
     <RoleGuard allow={canAccessWallet}>
       <ScreenContainer>
         <AppHeader
-          title="Dompet Bonus"
+          title={isAdmin ? "Dompet Kas Admin" : "Dompet Bonus"}
           rightSlot={
-            available > 0 ? (
-              <Button
-                title="Tarik"
-                size="sm"
-                icon={<Banknote size={14} color="#ffffff" />}
-                onPress={() => {
-                  setWdAmount(available);
-                  setWdOpen(true);
-                }}
-              />
-            ) : null
+            <Button
+              title={isAdmin ? "Tarik Kas" : "Cairkan"}
+              size="sm"
+              disabled={available <= 0}
+              icon={<Banknote size={14} color="#ffffff" />}
+              onPress={() => {
+                setWdAmount(available);
+                setWdOpen(true);
+              }}
+            />
           }
         />
 
@@ -202,15 +202,37 @@ export default function WalletScreen() {
             }}
           >
             <Card style={[styles.balanceCard, { backgroundColor: colors.brand }]}>
-              <Text style={styles.balanceLabel}>Saldo Tersedia</Text>
+              <Text style={styles.balanceLabel}>
+                {isAdmin ? "Saldo Kas Admin" : "Bonus Bisa Dicairkan"}
+              </Text>
               <Text style={styles.balanceVal}>{formatRupiah(available)}</Text>
               <View style={styles.balanceSubRow}>
                 <Text style={styles.balanceSub}>
-                  Total Masuk: {formatRupiah(data?.totalIncome ?? 0)}
+                  Belum Cair: {formatRupiah(pendingBonusTotal)}
                 </Text>
                 <Text style={styles.balanceSub}>
-                  Ditarik: {formatRupiah(data?.totalWithdrawn ?? 0)}
+                  Total Masuk: {formatRupiah(data?.totalIncome ?? 0)}
                 </Text>
+              </View>
+              <View style={styles.withdrawActionWrap}>
+                <Button
+                  title={isAdmin ? "Tarik Dana Kas" : "Cairkan Bonus"}
+                  variant="secondary"
+                  disabled={available <= 0}
+                  icon={<Banknote size={15} color={colors.text} />}
+                  onPress={() => {
+                    setWdAmount(available);
+                    setWdOpen(true);
+                  }}
+                  fullWidth
+                />
+                {available <= 0 ? (
+                  <Text style={styles.withdrawHint}>
+                    {isMarketing
+                      ? `Target omzet Paid minimal ${formatRupiah(data?.marketingSummary?.monthlyTarget ?? 25_000_000)}/bulan belum tercapai.`
+                      : "Belum ada saldo bonus tersedia untuk dicairkan."}
+                  </Text>
+                ) : null}
               </View>
             </Card>
 
@@ -576,6 +598,12 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   balanceSub: { color: "rgba(255,255,255,0.9)", fontSize: 11, fontWeight: "600" },
+  withdrawActionWrap: { marginTop: 14, gap: 6 },
+  withdrawHint: {
+    color: "rgba(255,255,255,0.88)",
+    fontSize: 11,
+    textAlign: "center",
+  },
   tabRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
   tabChip: {
     paddingHorizontal: 12,

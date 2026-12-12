@@ -45,7 +45,12 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <StatusBar style={darkMode ? "light" : "dark"} />
           <AuthGate>
-            <Stack screenOptions={{ headerShown: false }} />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: "slide_from_right",
+              }}
+            />
           </AuthGate>
           <ToastHost />
         </QueryClientProvider>

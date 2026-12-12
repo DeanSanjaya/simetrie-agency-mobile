@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { Animated, Pressable, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react-native";
 import { useToastStore } from "../../store/toastStore";
@@ -9,12 +9,30 @@ export function ToastHost() {
   const toast = useToastStore((s) => s.toast);
   const hideToast = useToastStore((s) => s.hideToast);
   const colors = useTheme();
+  const opacity = useRef(new Animated.Value(0)).current;
+  const translateY = useRef(new Animated.Value(-16)).current;
 
   useEffect(() => {
     if (!toast) return;
+    opacity.setValue(0);
+    translateY.setValue(-16);
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 200,
+        useNativeDriver: true,
+      }),
+      Animated.spring(translateY, {
+        toValue: 0,
+        useNativeDriver: true,
+        speed: 22,
+        bounciness: 6,
+      }),
+    ]).start();
+
     const timer = setTimeout(hideToast, 3200);
     return () => clearTimeout(timer);
-  }, [toast, hideToast]);
+  }, [toast, hideToast, opacity, translateY]);
 
   if (!toast) return null;
 
@@ -38,7 +56,16 @@ export function ToastHost() {
       edges={["top"]}
       style={styles.wrapper}
     >
-      <View style={[styles.toast, { backgroundColor: bg }]}>
+      <Animated.View
+        style={[
+          styles.toast,
+          {
+            backgroundColor: bg,
+            opacity,
+            transform: [{ translateY }],
+          },
+        ]}
+      >
         <Icon size={18} color="#ffffff" />
         <Text style={styles.text} numberOfLines={3}>
           {toast.message}
@@ -46,7 +73,7 @@ export function ToastHost() {
         <Pressable onPress={hideToast} hitSlop={8}>
           <X size={16} color="#ffffff" />
         </Pressable>
-      </View>
+      </Animated.View>
     </SafeAreaView>
   );
 }
