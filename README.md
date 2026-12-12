@@ -36,9 +36,9 @@ npm test
 ## Build Android & iOS (EAS Build)
 ```bash
 # Android APK untuk testing internal
-npx eas build --platform android --profile preview
+npx eas-cli build --platform android --profile preview
 
 # Production AAB (Play Store) & IPA (App Store / TestFlight)
-npx eas build --platform android --profile production
-npx eas build --platform ios --profile production
+npx eas-cli build --platform android --profile production
+npx eas-cli build --platform ios --profile production
 ```
