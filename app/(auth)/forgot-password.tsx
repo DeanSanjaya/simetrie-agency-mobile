@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -50,6 +51,15 @@ export default function ForgotPasswordScreen() {
           Kembali ke Login
         </Text>
       </Pressable>
+
+      <View style={styles.brandHeader}>
+        <Image
+          source={require("../../assets/logo.webp")}
+          style={styles.logo}
+          contentFit="contain"
+        />
+        <Text style={[styles.brandName, { color: colors.text }]}>Simetrie</Text>
+      </View>
 
       <Text style={[styles.title, { color: colors.text }]}>Lupa Password</Text>
       <Text style={[styles.subtitle, { color: colors.textMuted }]}>
@@ -108,8 +118,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginBottom: 24,
+    marginBottom: 20,
   },
+  brandHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 14,
+  },
+  logo: { width: 28, height: 28 },
+  brandName: { fontSize: 17, fontWeight: "800" },
   backText: { fontSize: 14, fontWeight: "600" },
   title: { fontSize: 24, fontWeight: "800", marginBottom: 8 },
   subtitle: { fontSize: 14, lineHeight: 20, marginBottom: 20 },

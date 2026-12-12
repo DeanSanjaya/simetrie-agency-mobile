@@ -1,5 +1,7 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
+import { Asset } from "expo-asset";
+import * as FileSystem from "expo-file-system/legacy";
 import type { Invoice } from "@/types";
 import {
   escapeHtml,
@@ -8,7 +10,34 @@ import {
   formatRupiahPdf,
 } from "./htmlUtils";
 
-export function buildInvoicePdfHtml(invoice: Invoice): string {
+export interface InvoicePdfAssets {
+  logoDataUri?: string | null;
+  stampDataUri?: string | null;
+  signatureDataUri?: string | null;
+}
+
+async function loadAssetAsDataUri(
+  moduleId: number,
+  mimeType: string,
+): Promise<string | null> {
+  try {
+    const asset = Asset.fromModule(moduleId);
+    await asset.downloadAsync();
+    const uri = asset.localUri || asset.uri;
+    if (!uri) return null;
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: "base64",
+    });
+    return `data:${mimeType};base64,${base64}`;
+  } catch {
+    return null;
+  }
+}
+
+export function buildInvoicePdfHtml(
+  invoice: Invoice,
+  assets: InvoicePdfAssets = {},
+): string {
   const isWorkOrder = invoice.documentType === "work_order";
   const titleLabel = isWorkOrder ? "WORK ORDER" : "INVOICE";
   const clientName = escapeHtml(invoice.client?.name || "Klien");
@@ -89,9 +118,12 @@ export function buildInvoicePdfHtml(invoice: Invoice): string {
 </head>
 <body>
   <div class="header">
-    <div>
-      <div class="brand">PT. SIMETRI DIGITAL KREASI</div>
-      <div>Agency Management System</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      ${assets.logoDataUri ? `<img src="${assets.logoDataUri}" style="width:44px;height:44px;object-fit:contain;" />` : ""}
+      <div>
+        <div class="brand">PT. SIMETRI DIGITAL KREASI</div>
+        <div>Simetrie Agency Management System</div>
+      </div>
     </div>
     <div>
       <div class="doc-title">${titleLabel}</div>
@@ -138,15 +170,35 @@ export function buildInvoicePdfHtml(invoice: Invoice): string {
 
   ${invoice.notes ? `<div style="margin-top:12px;"><strong>Catatan:</strong> ${escapeHtml(invoice.notes)}</div>` : ""}
 
+  <div style="margin-top:28px;display:flex;justify-content:flex-end;">
+    <div style="text-align:center;width:200px;">
+      <div>Hormat kami,</div>
+      <div style="position:relative;height:70px;display:flex;align-items:center;justify-content:center;">
+        ${assets.stampDataUri ? `<img src="${assets.stampDataUri}" style="position:absolute;width:64px;height:64px;object-fit:contain;opacity:0.75;" />` : ""}
+        ${assets.signatureDataUri ? `<img src="${assets.signatureDataUri}" style="position:relative;width:110px;height:52px;object-fit:contain;" />` : ""}
+      </div>
+      <div style="border-top:1px solid #1e293b;padding-top:4px;font-weight:700;">PT. Simetri Digital Kreasi</div>
+    </div>
+  </div>
+
   <div class="footer">
-    Dokumen ini diterbitkan secara resmi melalui Agency Management System.
+    Dokumen ini diterbitkan secara resmi melalui Simetrie Agency Management System.
   </div>
 </body>
 </html>`;
 }
 
 export async function exportAndShareInvoicePdf(invoice: Invoice): Promise<void> {
-  const html = buildInvoicePdfHtml(invoice);
+  const [logoDataUri, stampDataUri, signatureDataUri] = await Promise.all([
+    loadAssetAsDataUri(require("../../../assets/logo.webp"), "image/webp"),
+    loadAssetAsDataUri(require("../../../assets/stamp.jpg"), "image/jpeg"),
+    loadAssetAsDataUri(require("../../../assets/signature.png"), "image/png"),
+  ]);
+  const html = buildInvoicePdfHtml(invoice, {
+    logoDataUri,
+    stampDataUri,
+    signatureDataUri,
+  });
   const { uri } = await Print.printToFileAsync({ html });
   const canShare = await Sharing.isAvailableAsync();
   if (canShare) {

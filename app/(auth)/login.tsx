@@ -1,10 +1,11 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Lock, Moon, Sun } from "lucide-react-native";
+import { Moon, Sun } from "lucide-react-native";
 import { authApi, getApiErrorMessage } from "@/api";
 import { useAuthStore } from "@/store/authStore";
 import { useTheme, useThemeStore } from "@/store/themeStore";
@@ -53,10 +54,14 @@ export default function LoginScreen() {
   return (
     <ScreenContainer scroll keyboardAware edges={["top", "bottom"]}>
       <View style={styles.topRow}>
-        <View style={[styles.brandPill, { backgroundColor: colors.brandSoft }]}>
-          <Lock size={14} color={colors.brand} />
-          <Text style={[styles.brandPillText, { color: colors.brand }]}>
-            Agency Management
+        <View style={styles.brandRow}>
+          <Image
+            source={require("../../assets/logo.webp")}
+            style={styles.logoSmall}
+            contentFit="contain"
+          />
+          <Text style={[styles.brandPillText, { color: colors.text }]}>
+            Simetrie
           </Text>
         </View>
         <Pressable
@@ -75,11 +80,14 @@ export default function LoginScreen() {
       </View>
 
       <View style={styles.hero}>
-        <Text style={[styles.title, { color: colors.text }]}>
-          Masuk ke Akun Anda
-        </Text>
+        <Image
+          source={require("../../assets/logo.webp")}
+          style={styles.logoHero}
+          contentFit="contain"
+        />
+        <Text style={[styles.title, { color: colors.text }]}>Simetrie</Text>
         <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-          Kelola proyek, Kanban, invoice, klien, dan dompet bonus langsung dari ponsel Anda.
+          Management & Workflow System
         </Text>
       </View>
 
@@ -148,17 +156,24 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 28,
   },
-  brandPill: {
+  brandRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
+    gap: 8,
+  },
+  logoSmall: {
+    width: 26,
+    height: 26,
+  },
+  logoHero: {
+    width: 64,
+    height: 64,
+    alignSelf: "center",
+    marginBottom: 8,
   },
   brandPillText: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 16,
+    fontWeight: "800",
   },
   themeBtn: {
     width: 38,
@@ -169,16 +184,19 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   hero: {
+    alignItems: "center",
     marginBottom: 24,
   },
   title: {
     fontSize: 26,
     fontWeight: "800",
-    marginBottom: 8,
+    marginBottom: 4,
+    textAlign: "center",
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 13,
     lineHeight: 20,
+    textAlign: "center",
   },
   card: {
     padding: 20,

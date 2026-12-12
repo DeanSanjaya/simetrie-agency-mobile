@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 import { Image } from "expo-image";
 import { useTheme } from "../../store/themeStore";
@@ -92,11 +92,17 @@ interface AvatarProps {
 export function Avatar({ name, imageUrl, size = 36 }: AvatarProps) {
   const colors = useTheme();
   const resolved = getAssetUrl(imageUrl);
+  const [imgError, setImgError] = useState(false);
 
-  if (resolved) {
+  useEffect(() => {
+    setImgError(false);
+  }, [resolved]);
+
+  if (resolved && !imgError) {
     return (
       <Image
         source={{ uri: resolved }}
+        onError={() => setImgError(true)}
         style={{
           width: size,
           height: size,

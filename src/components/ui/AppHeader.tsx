@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Bell, Moon, Sun } from "lucide-react-native";
@@ -63,13 +64,11 @@ export function AppHeader({
             <ArrowLeft size={18} color={colors.text} />
           </Pressable>
         ) : (
-          <Pressable onPress={() => router.push("/settings")}>
-            <Avatar
-              name={user?.name}
-              imageUrl={user?.avatarUrl || user?.logoUrl}
-              size={34}
-            />
-          </Pressable>
+          <Image
+            source={require("../../../assets/logo.webp")}
+            style={styles.brandLogo}
+            contentFit="contain"
+          />
         )}
         <View style={styles.titleWrap}>
           <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
@@ -114,6 +113,16 @@ export function AppHeader({
             </View>
           ) : null}
         </Pressable>
+
+        {!showBack ? (
+          <Pressable onPress={() => router.push("/settings")} hitSlop={4}>
+            <Avatar
+              name={user?.name}
+              imageUrl={user?.avatarUrl || user?.logoUrl}
+              size={32}
+            />
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
@@ -134,6 +143,10 @@ const styles = StyleSheet.create({
     gap: 10,
     flex: 1,
     marginRight: 8,
+  },
+  brandLogo: {
+    width: 28,
+    height: 28,
   },
   titleWrap: {
     flex: 1,

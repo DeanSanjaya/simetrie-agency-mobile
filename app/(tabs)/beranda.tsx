@@ -20,7 +20,7 @@ import { RoleGuard } from "@/components/ui/RoleGuard";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Card } from "@/components/ui/Card";
-import { StatusBadge } from "@/components/ui/Badges";
+import { Avatar, StatusBadge } from "@/components/ui/Badges";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -93,6 +93,24 @@ export default function ClientBerandaScreen() {
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
           >
+            <Card style={styles.heroCard}>
+              <View style={styles.heroRow}>
+                <Avatar
+                  name={user?.name}
+                  imageUrl={user?.logoUrl || user?.avatarUrl}
+                  size={48}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.heroTitle, { color: colors.text }]}>
+                    Selamat Datang, {user?.name || "Klien"}
+                  </Text>
+                  <Text style={[styles.heroSub, { color: colors.textMuted }]}>
+                    Pantau progres proyek, tagihan, dan kupon reward Anda di Simetrie.
+                  </Text>
+                </View>
+              </View>
+            </Card>
+
             <View style={styles.statsRow}>
               <Card style={styles.statCard}>
                 <BriefcaseBusiness size={18} color={colors.brand} />
@@ -229,6 +247,10 @@ export default function ClientBerandaScreen() {
 }
 
 const styles = StyleSheet.create({
+  heroCard: { marginBottom: 14, padding: 14 },
+  heroRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  heroTitle: { fontSize: 16, fontWeight: "700" },
+  heroSub: { fontSize: 12, marginTop: 2, lineHeight: 17 },
   statsRow: { flexDirection: "row", gap: 10, marginBottom: 20 },
   statCard: { flex: 1, padding: 12, gap: 6 },
   statVal: { fontSize: 20, fontWeight: "800" },

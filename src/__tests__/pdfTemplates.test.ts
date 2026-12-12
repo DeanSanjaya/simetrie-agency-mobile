@@ -8,6 +8,20 @@ jest.mock("expo-sharing", () => ({
   shareAsync: jest.fn(async () => undefined),
 }));
 
+jest.mock("expo-asset", () => ({
+  Asset: {
+    fromModule: jest.fn(() => ({
+      downloadAsync: jest.fn(async () => undefined),
+      localUri: null,
+      uri: null,
+    })),
+  },
+}));
+
+jest.mock("expo-file-system/legacy", () => ({
+  readAsStringAsync: jest.fn(async () => ""),
+}));
+
 import { buildInvoicePdfHtml } from "../utils/pdfTemplates/invoicePdf";
 import { buildWithdrawalSlipHtml } from "../utils/pdfTemplates/withdrawalSlipPdf";
 import type { Invoice, WalletWithdrawal } from "../types";
