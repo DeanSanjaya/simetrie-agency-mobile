@@ -10,6 +10,7 @@ import {
   Plus,
 } from "lucide-react-native";
 import { dashboardApi, invoicesApi, projectsApi } from "@/api";
+import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/store/themeStore";
 import { isAdminRole, isCreativeDirectorRole } from "@/utils/roles";
 import { formatDate, formatRupiah } from "@/utils/formatters";
@@ -25,6 +26,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 export default function OverviewScreen() {
   const router = useRouter();
   const colors = useTheme();
+  const user = useAuthStore((s) => s.user);
+  const isCD = isCreativeDirectorRole(user?.role);
 
   const summaryQ = useQuery({
     queryKey: ["dashboard-summary"],
@@ -61,12 +64,14 @@ export default function OverviewScreen() {
           title="Overview"
           subtitle="Ringkasan performa agency"
           rightSlot={
-            <Button
-              title="Proyek"
-              size="sm"
-              icon={<Plus size={14} color="#ffffff" />}
-              onPress={() => router.push("/projects/new")}
-            />
+            isCD ? (
+              <Button
+                title="Proyek"
+                size="sm"
+                icon={<Plus size={14} color="#ffffff" />}
+                onPress={() => router.push("/projects/new" as never)}
+              />
+            ) : null
           }
         />
 

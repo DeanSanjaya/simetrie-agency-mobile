@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { FolderKanban, Plus, Search } from "lucide-react-native";
 import { projectsApi } from "@/api";
@@ -28,6 +28,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 
 export default function ProjectsScreen() {
   const router = useRouter();
+  const { clientId } = useLocalSearchParams<{ clientId?: string }>();
   const colors = useTheme();
   const user = useAuthStore((s) => s.user);
   const isClient = isClientRole(user?.role);
@@ -35,17 +36,32 @@ export default function ProjectsScreen() {
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 350);
-  const [internalOnly, setInternalOnly] = useState(!isClient);
+  const [internalOnly, setInternalOnly] = useState(!isClient && !clientId);
   const [excludeCompleted, setExcludeCompleted] = useState(true);
+  const canCreateProject = !isClient && (internalOnly || isCD);
+
+  useEffect(() => {
+    if (clientId) {
+      setInternalOnly(false);
+    }
+  }, [clientId]);
 
   const projectsQ = useQuery({
-    queryKey: ["projects", debouncedSearch, internalOnly, excludeCompleted, isClient],
+    queryKey: [
+      "projects",
+      debouncedSearch,
+      internalOnly,
+      excludeCompleted,
+      isClient,
+      clientId,
+    ],
     queryFn: () =>
       projectsApi.getPaginated({
         page: 1,
         limit: 50,
         q: debouncedSearch.trim() || undefined,
-        isInternal: isClient ? undefined : internalOnly ? true : undefined,
+        clientId: clientId || undefined,
+        isInternal: isClient || clientId ? undefined : internalOnly ? true : undefined,
         excludeCompleted,
       }),
   });
@@ -58,14 +74,16 @@ export default function ProjectsScreen() {
         title={isClient ? "Projects" : internalOnly ? "Proyek Internal" : "Semua Proyek"}
         subtitle={`${projectsQ.data?.meta?.total ?? projects.length} proyek`}
         rightSlot={
-          !isClient ? (
+          canCreateProject ? (
             <Button
-              title="Buat"
+              title={internalOnly ? "Internal" : "Proyek"}
               size="sm"
               icon={<Plus size={14} color="#ffffff" />}
               onPress={() =>
                 router.push(
-                  (isCD ? "/projects/new" : "/projects/new?internal=true") as never,
+                  (internalOnly || !isCD
+                    ? "/projects/new?internal=true"
+                    : "/projects/new") as never,
                 )
               }
             />

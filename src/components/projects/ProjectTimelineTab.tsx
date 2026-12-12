@@ -21,15 +21,14 @@ const STATUSES: TimelineStatus[] = ["Planned", "In Progress", "Done"];
 
 export function ProjectTimelineTab({
   projectId,
-  userRole,
+  canManage = false,
 }: {
   projectId: string;
-  userRole?: string;
+  canManage?: boolean;
 }) {
   const colors = useTheme();
   const qc = useQueryClient();
   const showToast = useToastStore((s) => s.showToast);
-  const isClient = isClientRole(userRole);
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ProjectTimeline | null>(null);
@@ -108,7 +107,7 @@ export function ProjectTimelineTab({
 
   return (
     <View style={styles.wrap}>
-      {!isClient ? (
+      {canManage ? (
         <Button
           title="Tambah Milestone Timeline"
           size="sm"
@@ -140,7 +139,7 @@ export function ProjectTimelineTab({
                 {t.notes}
               </Text>
             ) : null}
-            {!isClient ? (
+            {canManage ? (
               <View style={[styles.actions, { borderTopColor: colors.border }]}>
                 <Pressable onPress={() => openEdit(t)} hitSlop={8}>
                   <Pencil size={15} color={colors.textSecondary} />

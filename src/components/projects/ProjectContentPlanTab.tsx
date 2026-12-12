@@ -21,9 +21,11 @@ import { EmptyState } from "../ui/EmptyState";
 export function ProjectContentPlanTab({
   projectId,
   userRole,
+  canManage = false,
 }: {
   projectId: string;
   userRole?: string;
+  canManage?: boolean;
 }) {
   const colors = useTheme();
   const qc = useQueryClient();
@@ -107,7 +109,7 @@ export function ProjectContentPlanTab({
 
   return (
     <View style={styles.wrap}>
-      {!isClient ? (
+      {canManage ? (
         <Button
           title="Tambah Content Plan"
           size="sm"
@@ -179,7 +181,7 @@ export function ProjectContentPlanTab({
                       setClientNotes(p.clientNotes || "");
                     }}
                   />
-                ) : (
+                ) : canManage ? (
                   <>
                     <Pressable
                       onPress={() => {
@@ -204,7 +206,7 @@ export function ProjectContentPlanTab({
                       <Trash2 size={15} color={colors.danger} />
                     </Pressable>
                   </>
-                )}
+                ) : null}
               </View>
             </View>
           </Card>

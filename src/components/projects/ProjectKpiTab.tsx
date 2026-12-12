@@ -16,15 +16,14 @@ import { EmptyState } from "../ui/EmptyState";
 
 export function ProjectKpiTab({
   projectId,
-  userRole,
+  canManage = false,
 }: {
   projectId: string;
-  userRole?: string;
+  canManage?: boolean;
 }) {
   const colors = useTheme();
   const qc = useQueryClient();
   const showToast = useToastStore((s) => s.showToast);
-  const isClient = isClientRole(userRole);
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ProjectKpiItem | null>(null);
@@ -70,7 +69,7 @@ export function ProjectKpiTab({
 
   return (
     <View style={styles.wrap}>
-      {!isClient ? (
+      {canManage ? (
         <Button
           title="Tambah Parameter KPI"
           size="sm"
@@ -101,7 +100,7 @@ export function ProjectKpiTab({
                   {k.parameterValue}
                 </Text>
               </View>
-              {!isClient ? (
+              {canManage ? (
                 <View style={styles.actions}>
                   <Pressable
                     onPress={() => {

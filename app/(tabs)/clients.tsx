@@ -11,7 +11,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Palette, Pencil, Plus, Search, Trash2, Users } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { FolderKanban, Palette, Pencil, Plus, Search, Trash2, Users } from "lucide-react-native";
 import { clientsApi, getApiErrorMessage } from "@/api";
 import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/store/themeStore";
@@ -48,6 +49,7 @@ const clientSchema = z.object({
 type ClientForm = z.infer<typeof clientSchema>;
 
 export default function ClientsScreen() {
+  const router = useRouter();
   const colors = useTheme();
   const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
@@ -255,6 +257,20 @@ export default function ClientsScreen() {
                     Total Nilai: {formatRupiah(item.totalValue)}
                   </Text>
                   <View style={styles.actions}>
+                    <Pressable
+                      onPress={() =>
+                        router.push(`/(tabs)/projects?clientId=${item.id}` as never)
+                      }
+                      style={[
+                        styles.actionChip,
+                        { backgroundColor: colors.elevated },
+                      ]}
+                    >
+                      <FolderKanban size={13} color={colors.text} />
+                      <Text style={[styles.actionText, { color: colors.text }]}>
+                        Proyek
+                      </Text>
+                    </Pressable>
                     <Pressable
                       onPress={() => setBrandClient(item)}
                       style={[

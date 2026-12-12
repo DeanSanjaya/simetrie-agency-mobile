@@ -18,15 +18,14 @@ import { EmptyState } from "../ui/EmptyState";
 
 export function ProjectReportsTab({
   projectId,
-  userRole,
+  canManage = false,
 }: {
   projectId: string;
-  userRole?: string;
+  canManage?: boolean;
 }) {
   const colors = useTheme();
   const qc = useQueryClient();
   const showToast = useToastStore((s) => s.showToast);
-  const isClient = isClientRole(userRole);
 
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
@@ -75,7 +74,7 @@ export function ProjectReportsTab({
 
   return (
     <View style={styles.wrap}>
-      {!isClient ? (
+      {canManage ? (
         <Button
           title="Tambah Laporan Bulanan"
           size="sm"
@@ -106,7 +105,7 @@ export function ProjectReportsTab({
                 >
                   <ExternalLink size={16} color={colors.brand} />
                 </Pressable>
-                {!isClient ? (
+                {canManage ? (
                   <Pressable
                     onPress={() => deleteMutation.mutate(r.id)}
                     hitSlop={8}

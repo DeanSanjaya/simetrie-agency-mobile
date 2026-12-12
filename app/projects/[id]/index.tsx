@@ -6,7 +6,11 @@ import { Pencil } from "lucide-react-native";
 import { projectsApi } from "@/api";
 import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/store/themeStore";
-import { isClientRole } from "@/utils/roles";
+import {
+  isAdminRole,
+  isClientRole,
+  isCreativeDirectorRole,
+} from "@/utils/roles";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { AppHeader } from "@/components/ui/AppHeader";
 import { LoadingState } from "@/components/ui/LoadingState";
@@ -33,6 +37,8 @@ export default function ProjectDetailScreen() {
   const colors = useTheme();
   const user = useAuthStore((s) => s.user);
   const isClient = isClientRole(user?.role);
+  const isAdmin = isAdminRole(user?.role);
+  const isCD = isCreativeDirectorRole(user?.role);
 
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
 
@@ -61,6 +67,27 @@ export default function ProjectDetailScreen() {
     );
   }
 
+  const isProjectMember = Boolean(
+    !isClient &&
+      user?.id &&
+      project.members?.some((m) => String(m.userId) === String(user.id)),
+  );
+  const isProjectManager = Boolean(
+    !isClient &&
+      user?.id &&
+      project.members?.some(
+        (m) => String(m.userId) === String(user.id) && m.isPic,
+      ),
+  );
+  const canEditProject =
+    (project.isInternal ? !isClient : isCD) &&
+    (project.isInternal || !project.bonusDistributed);
+  const canCompleteProject = project.isInternal ? !isClient : isCD;
+  const canManagePmTools = !isClient && (isProjectManager || isAdmin || isCD);
+  const canManageDeliverables =
+    !isClient && (isProjectMember || isAdmin || isCD);
+  const canComment = isClient || isProjectMember || isAdmin || isCD;
+
   return (
     <ScreenContainer>
       <AppHeader
@@ -68,7 +95,7 @@ export default function ProjectDetailScreen() {
         subtitle={`${project.client?.name || "Internal"} • ${project.service}`}
         showBack
         rightSlot={
-          !isClient ? (
+          canEditProject ? (
             <Pressable
               onPress={() => router.push(`/projects/${project.id}/edit` as never)}
               hitSlop={8}
@@ -125,19 +152,38 @@ export default function ProjectDetailScreen() {
         onRefresh={() => projectQ.refetch()}
       >
         {activeTab === "overview" ? (
-          <ProjectOverviewTab project={project} userRole={user?.role} />
+          <ProjectOverviewTab
+            project={project}
+            userRole={user?.role}
+            canCompleteProject={canCompleteProject}
+            canManageDeliverables={canManageDeliverables}
+            canComment={canComment}
+          />
         ) : null}
         {activeTab === "timeline" ? (
-          <ProjectTimelineTab projectId={project.id} userRole={user?.role} />
+          <ProjectTimelineTab
+            projectId={project.id}
+            canManage={canManagePmTools}
+          />
         ) : null}
         {activeTab === "content-plan" ? (
-          <ProjectContentPlanTab projectId={project.id} userRole={user?.role} />
+          <ProjectContentPlanTab
+            projectId={project.id}
+            userRole={user?.role}
+            canManage={canManagePmTools}
+          />
         ) : null}
         {activeTab === "reports" ? (
-          <ProjectReportsTab projectId={project.id} userRole={user?.role} />
+          <ProjectReportsTab
+            projectId={project.id}
+            canManage={canManagePmTools}
+          />
         ) : null}
         {activeTab === "kpi" ? (
-          <ProjectKpiTab projectId={project.id} userRole={user?.role} />
+          <ProjectKpiTab
+            projectId={project.id}
+            canManage={canManagePmTools}
+          />
         ) : null}
       </ScreenContainer>
     </ScreenContainer>

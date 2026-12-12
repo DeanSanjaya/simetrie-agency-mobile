@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { analyticsApi, getApiErrorMessage } from "@/api";
+import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/store/themeStore";
 import { useToastStore } from "@/store/toastStore";
 import { formatRupiah } from "@/utils/formatters";
@@ -17,6 +18,8 @@ import { LoadingState } from "@/components/ui/LoadingState";
 export default function AnalyticsScreen() {
   const colors = useTheme();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = isAdminRole(user?.role);
   const showToast = useToastStore((s) => s.showToast);
 
   const [months, setMonths] = useState(6);
@@ -137,13 +140,16 @@ export default function AnalyticsScreen() {
                 label="Target Omzet Bulanan (Rp)"
                 value={target}
                 onChangeValue={setTarget}
+                editable={isAdmin}
               />
-              <Button
-                title="Simpan Target"
-                size="sm"
-                loading={targetMutation.isPending}
-                onPress={() => targetMutation.mutate()}
-              />
+              {isAdmin ? (
+                <Button
+                  title="Simpan Target"
+                  size="sm"
+                  loading={targetMutation.isPending}
+                  onPress={() => targetMutation.mutate()}
+                />
+              ) : null}
             </Card>
 
             <Card style={styles.card}>

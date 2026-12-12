@@ -10,6 +10,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react-native";
 import { getApiErrorMessage, rolesApi } from "@/api";
+import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/store/themeStore";
 import { useToastStore } from "@/store/toastStore";
 import { isAdminRole, isCreativeDirectorRole } from "@/utils/roles";
@@ -28,6 +29,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 export default function RolesScreen() {
   const colors = useTheme();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = isAdminRole(user?.role);
   const showToast = useToastStore((s) => s.showToast);
 
   const [open, setOpen] = useState(false);
@@ -78,17 +81,19 @@ export default function RolesScreen() {
           subtitle="Manajemen role tim"
           showBack
           rightSlot={
-            <Button
-              title="Role"
-              size="sm"
-              icon={<Plus size={14} color="#ffffff" />}
-              onPress={() => {
-                setEditing(null);
-                setName("");
-                setDescription("");
-                setOpen(true);
-              }}
-            />
+            isAdmin ? (
+              <Button
+                title="Role"
+                size="sm"
+                icon={<Plus size={14} color="#ffffff" />}
+                onPress={() => {
+                  setEditing(null);
+                  setName("");
+                  setDescription("");
+                  setOpen(true);
+                }}
+              />
+            ) : null
           }
         />
 
@@ -124,22 +129,24 @@ export default function RolesScreen() {
                       {item.description || "Tidak ada deskripsi"}
                     </Text>
                   </View>
-                  <View style={styles.actions}>
-                    <Pressable
-                      onPress={() => {
-                        setEditing(item);
-                        setName(item.name);
-                        setDescription(item.description || "");
-                        setOpen(true);
-                      }}
-                      hitSlop={8}
-                    >
-                      <Pencil size={16} color={colors.textSecondary} />
-                    </Pressable>
-                    <Pressable onPress={() => setDeleting(item)} hitSlop={8}>
-                      <Trash2 size={16} color={colors.danger} />
-                    </Pressable>
-                  </View>
+                  {isAdmin ? (
+                    <View style={styles.actions}>
+                      <Pressable
+                        onPress={() => {
+                          setEditing(item);
+                          setName(item.name);
+                          setDescription(item.description || "");
+                          setOpen(true);
+                        }}
+                        hitSlop={8}
+                      >
+                        <Pencil size={16} color={colors.textSecondary} />
+                      </Pressable>
+                      <Pressable onPress={() => setDeleting(item)} hitSlop={8}>
+                        <Trash2 size={16} color={colors.danger} />
+                      </Pressable>
+                    </View>
+                  ) : null}
                 </View>
               </Card>
             )}

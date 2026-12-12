@@ -35,14 +35,23 @@ const TAG_OPTIONS: Array<{ label: string; value: CommentStatusTag }> = [
 export function ProjectOverviewTab({
   project,
   userRole,
+  canCompleteProject = false,
+  canManageDeliverables = false,
+  canComment = false,
 }: {
   project: Project;
   userRole?: string;
+  canCompleteProject?: boolean;
+  canManageDeliverables?: boolean;
+  canComment?: boolean;
 }) {
   const colors = useTheme();
   const qc = useQueryClient();
   const showToast = useToastStore((s) => s.showToast);
   const isClient = isClientRole(userRole);
+  const allowedTags = isClient
+    ? TAG_OPTIONS.filter((t) => t.value !== "note")
+    : TAG_OPTIONS.filter((t) => t.value !== "revision");
 
   const [delivOpen, setDelivOpen] = useState(false);
   const [delivTitle, setDelivTitle] = useState("");
@@ -52,7 +61,9 @@ export function ProjectOverviewTab({
   const [confirmComplete, setConfirmComplete] = useState(false);
 
   const [commentMsg, setCommentMsg] = useState("");
-  const [commentTag, setCommentTag] = useState<CommentStatusTag>("note");
+  const [commentTag, setCommentTag] = useState<CommentStatusTag>(
+    isClient ? "feedback" : "note",
+  );
 
   const deliverablesQ = useQuery({
     queryKey: ["project-deliverables", project.id],
@@ -166,7 +177,7 @@ export function ProjectOverviewTab({
           </View>
         ) : null}
 
-        {!isClient && project.status !== "Completed" ? (
+        {canCompleteProject && project.status !== "Completed" ? (
           <Button
             title="Selesaikan Proyek"
             variant="secondary"
@@ -211,7 +222,7 @@ export function ProjectOverviewTab({
           <Text style={[styles.sectionTitle, { color: colors.text }]}>
             Deliverables ({deliverables.length})
           </Text>
-          {!isClient ? (
+          {canManageDeliverables ? (
             <Pressable
               onPress={() => setDelivOpen(true)}
               style={[styles.miniBtn, { backgroundColor: colors.brandSoft }]}
@@ -250,7 +261,7 @@ export function ProjectOverviewTab({
                     >
                       <ExternalLink size={15} color={colors.brand} />
                     </Pressable>
-                    {!isClient ? (
+                    {canManageDeliverables ? (
                       <Pressable
                         onPress={() => deleteDelivMutation.mutate(d.id)}
                         hitSlop={8}
@@ -282,27 +293,31 @@ export function ProjectOverviewTab({
           </Text>
         </View>
 
-        <SelectModal
-          label="Tag Komentar"
-          value={commentTag}
-          searchable={false}
-          options={TAG_OPTIONS}
-          onSelect={(v) => setCommentTag(v as CommentStatusTag)}
-        />
-        <Input
-          placeholder="Tulis catatan, feedback, atau revisi..."
-          multiline
-          value={commentMsg}
-          onChangeText={setCommentMsg}
-        />
-        <Button
-          title="Kirim Komentar"
-          size="sm"
-          icon={<Send size={14} color="#ffffff" />}
-          loading={addCommentMutation.isPending}
-          disabled={!commentMsg.trim()}
-          onPress={() => addCommentMutation.mutate()}
-        />
+        {canComment ? (
+          <>
+            <SelectModal
+              label="Tag Komentar"
+              value={commentTag}
+              searchable={false}
+              options={allowedTags}
+              onSelect={(v) => setCommentTag(v as CommentStatusTag)}
+            />
+            <Input
+              placeholder="Tulis catatan, feedback, atau revisi..."
+              multiline
+              value={commentMsg}
+              onChangeText={setCommentMsg}
+            />
+            <Button
+              title="Kirim Komentar"
+              size="sm"
+              icon={<Send size={14} color="#ffffff" />}
+              loading={addCommentMutation.isPending}
+              disabled={!commentMsg.trim()}
+              onPress={() => addCommentMutation.mutate()}
+            />
+          </>
+        ) : null}
 
         <View style={[styles.listGap, { marginTop: 14 }]}>
           {comments.map((c) => (

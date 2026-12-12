@@ -10,6 +10,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Users } from "lucide-react-native";
 import { authApi, getApiErrorMessage, rolesApi } from "@/api";
+import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/store/themeStore";
 import { useToastStore } from "@/store/toastStore";
 import { isAdminRole, isCreativeDirectorRole } from "@/utils/roles";
@@ -29,6 +30,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 export default function TeamScreen() {
   const colors = useTheme();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = isAdminRole(user?.role);
   const showToast = useToastStore((s) => s.showToast);
 
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -92,12 +95,14 @@ export default function TeamScreen() {
           subtitle={`${teamQ.data?.length ?? 0} anggota`}
           showBack
           rightSlot={
-            <Button
-              title="Undang"
-              size="sm"
-              icon={<Plus size={14} color="#ffffff" />}
-              onPress={() => setInviteOpen(true)}
-            />
+            isAdmin ? (
+              <Button
+                title="Undang"
+                size="sm"
+                icon={<Plus size={14} color="#ffffff" />}
+                onPress={() => setInviteOpen(true)}
+              />
+            ) : null
           }
         />
 
@@ -140,6 +145,7 @@ export default function TeamScreen() {
                   </View>
                   <Switch
                     value={item.isActive !== false}
+                    disabled={!isAdmin}
                     onValueChange={(val) =>
                       toggleStatusMutation.mutate({
                         id: item.id,

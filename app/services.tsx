@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BriefcaseBusiness, FolderKanban, Pencil, Plus, Trash2 } from "lucide-react-native";
 import { getApiErrorMessage, servicesApi } from "@/api";
+import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/store/themeStore";
 import { useToastStore } from "@/store/toastStore";
 import { isAdminRole, isCreativeDirectorRole } from "@/utils/roles";
@@ -31,6 +32,8 @@ export default function ServicesScreen() {
   const router = useRouter();
   const colors = useTheme();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = isAdminRole(user?.role);
   const showToast = useToastStore((s) => s.showToast);
 
   const [formOpen, setFormOpen] = useState(false);
@@ -88,17 +91,19 @@ export default function ServicesScreen() {
           subtitle="Daftar layanan agency"
           showBack
           rightSlot={
-            <Button
-              title="Layanan"
-              size="sm"
-              icon={<Plus size={14} color="#ffffff" />}
-              onPress={() => {
-                setEditing(null);
-                setName("");
-                setDescription("");
-                setFormOpen(true);
-              }}
-            />
+            isAdmin ? (
+              <Button
+                title="Layanan"
+                size="sm"
+                icon={<Plus size={14} color="#ffffff" />}
+                onPress={() => {
+                  setEditing(null);
+                  setName("");
+                  setDescription("");
+                  setFormOpen(true);
+                }}
+              />
+            ) : null
           }
         />
 
@@ -153,22 +158,24 @@ export default function ServicesScreen() {
                     </Text>
                   </Pressable>
 
-                  <View style={styles.actions}>
-                    <Pressable
-                      onPress={() => {
-                        setEditing(item);
-                        setName(item.name);
-                        setDescription(item.description || "");
-                        setFormOpen(true);
-                      }}
-                      hitSlop={8}
-                    >
-                      <Pencil size={16} color={colors.textSecondary} />
-                    </Pressable>
-                    <Pressable onPress={() => setDeleting(item)} hitSlop={8}>
-                      <Trash2 size={16} color={colors.danger} />
-                    </Pressable>
-                  </View>
+                  {isAdmin ? (
+                    <View style={styles.actions}>
+                      <Pressable
+                        onPress={() => {
+                          setEditing(item);
+                          setName(item.name);
+                          setDescription(item.description || "");
+                          setFormOpen(true);
+                        }}
+                        hitSlop={8}
+                      >
+                        <Pencil size={16} color={colors.textSecondary} />
+                      </Pressable>
+                      <Pressable onPress={() => setDeleting(item)} hitSlop={8}>
+                        <Trash2 size={16} color={colors.danger} />
+                      </Pressable>
+                    </View>
+                  ) : null}
                 </View>
               </Card>
             )}

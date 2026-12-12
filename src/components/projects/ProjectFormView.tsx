@@ -11,9 +11,11 @@ import {
   projectsApi,
   servicesApi,
 } from "@/api";
+import { useAuthStore } from "@/store/authStore";
 import { useTheme } from "@/store/themeStore";
 import { useToastStore } from "@/store/toastStore";
 import { formatRupiah } from "@/utils/formatters";
+import { isCreativeDirectorRole } from "@/utils/roles";
 import type { ProjectDeduction, ProjectStatus } from "@/types";
 import { ScreenContainer } from "@/components/ui/ScreenContainer";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -54,11 +56,13 @@ export function ProjectFormView({
   const router = useRouter();
   const colors = useTheme();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
   const showToast = useToastStore((s) => s.showToast);
   const isEdit = Boolean(projectId);
+  const isCD = isCreativeDirectorRole(user?.role);
 
   const [name, setName] = useState("");
-  const [isInternal, setIsInternal] = useState(initialInternal);
+  const [isInternal, setIsInternal] = useState(!isCD || initialInternal);
   const [clientId, setClientId] = useState("");
   const [invoiceId, setInvoiceId] = useState(initialInvoiceId || "");
   const [service, setService] = useState("");
@@ -96,6 +100,11 @@ export function ProjectFormView({
   useEffect(() => {
     if (isEdit && projectQ.data && !initialized) {
       const p = projectQ.data;
+      if (!p.isInternal && !isCD) {
+        showToast("Hanya Creative Director yang dapat mengubah proyek klien.", "error");
+        router.back();
+        return;
+      }
       setName(p.name);
       setIsInternal(Boolean(p.isInternal));
       setClientId(p.clientId || "");
@@ -200,7 +209,7 @@ export function ProjectFormView({
       />
       <ScreenContainer scroll keyboardAware edges={[]}>
         <Card style={styles.card}>
-          {!isEdit ? (
+          {!isEdit && isCD ? (
             <View style={styles.switchRow}>
               <Text style={[styles.switchLabel, { color: colors.text }]}>
                 Proyek Internal Agency
